@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>firework</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+        
+        /* 確保按鈕在最最最上層 */
+        #start-btn {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 999999; 
+            padding: 20px 40px;
+            font-size: 24px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(255, 71, 87, 0.8);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        #message {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            color: #fff;
+            font-size: 5rem;
+            font-weight: bold;
+            text-align: center;
+            display: none; /* 先隱藏 */
+            text-shadow: 0 0 20px #ff00de, 0 0 40px #ff00de;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn" onclick="startSurprise()">click me</button>
+    <canvas id="fireworks"></canvas>
+    <div id="message">love<br>you<br>my<br>hantai<br>babe~❤️</div>
+
+
+
+    <script>
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        const msg = document.getElementById('message');
+        const btn = document.getElementById('start-btn');
+        const audio = document.getElementById('bgm');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.velocity = { x: (Math.random() - 0.5) * 10, y: (Math.random() - 0.5) * 10 };
+                this.alpha = 1;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) { p.update(); p.draw(); }
+                else { particles.splice(i, 1); }
+            });
+        }
+
+        function fire() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.5) + 50;
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 80; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function startSurprise() {
+            console.log("按鈕已點擊");
+            btn.style.display = 'none';
+            
+            // 安全播放音樂
+            try {
+                audio.play().catch(e => console.log("音樂播放受阻，但不影響煙火"));
+            } catch (e) {}
+
+            animate();
+            
+            // 立即放第一個煙火
+            fire();
+
+            // 接下來每 800ms 放一個，總共放 6 個
+            let count = 1;
+            const timer = setInterval(() => {
+                fire();
+                count++;
+                if (count >= 6) {
+                    clearInterval(timer);
+                    // 煙火放完，直接顯示文字
+                    msg.style.display = 'block';
+                }
+            }, 800);
+        }
+
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+</html>
